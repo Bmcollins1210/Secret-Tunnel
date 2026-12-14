@@ -1,24 +1,67 @@
-/** Button that attempts to use the token in context when clicked */
+import { useState } from "react";
+import { useAuth } from "./AuthContext";
+
 export default function Tablet() {
-  // TODO: call authenticate when form is submitted
+  const { authenticate, restart } = useAuth();
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+
+    setError("");
+    setLoading(true);
+
+    try {
+      await authenticate();
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
-    <section>
+    <section className="tablet">
+      <h1>The Stone Tablet</h1>
+
       <p>
-        The sound of your name thuds against the gate as the two badgers furrow
-        their brows. The badger on the right beckons you to approach.
+        The guardians hear your name and motion for you to approach.
       </p>
+
       <p>"Only those who are pure of heart may pass."</p>
+
       <p>
-        "Place your hand upon this stone tablet, and thus will your true self be
-        revealed."
+        One of the guardians presents a mysterious stone tablet.
       </p>
+
       <p>
-        It holds out a rectangular stone tablet carved with an intricate design.
+        Place your hand upon the tablet to reveal your true identity.
       </p>
-      <form>
-        <button>Place your palm upon the tablet.</button>
+
+      <form onSubmit={handleSubmit}>
+        <button type="submit" disabled={loading}>
+          {loading
+            ? "Verifying your identity..."
+            : "Place Your Palm on the Tablet"}
+        </button>
       </form>
+
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+
+      <button
+        type="button"
+        className="secondary"
+        onClick={restart}
+        disabled={loading}
+      >
+        Return to Entrance
+      </button>
     </section>
   );
 }
